@@ -1,0 +1,209 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<style>
+  .history-container {
+    padding-top: 3rem;
+    padding-bottom: 5rem;
+    color: white !important;
+  }
+
+  .history-header {
+    font-weight: 700;
+    margin-bottom: 2.5rem;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+    font-size: 2.2rem;
+  }
+
+  .booking-card {
+    background: rgba(255, 255, 255, 0.1) !important;
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 1.5rem !important;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  .booking-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .booking-img {
+    height: 200px;
+    width: 100%;
+    object-fit: cover;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .booking-details {
+    padding: 1.5rem;
+  }
+
+  .booking-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .booking-info {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .booking-info i {
+    color: #fe424d;
+    width: 20px;
+  }
+
+  .price-section {
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .total-price {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #fe424d;
+  }
+
+  .status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .status-upcoming { background: rgba(46, 213, 115, 0.2); color: #2ed573; }
+  .status-completed { background: rgba(52, 152, 219, 0.2); color: #3498db; }
+
+  .special-note {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 8px;
+    border-radius: 8px;
+    font-style: italic;
+    font-size: 0.85rem;
+    margin-top: 10px;
+    border-left: 3px solid #fe424d;
+  }
+
+  .cancel-btn {
+    background: transparent;
+    border: 1px solid #ff4d4d;
+    color: #ff4d4d;
+    padding: 5px 15px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    transition: 0.3s;
+    text-decoration: none;
+    width: 100%;
+  }
+
+  .cancel-btn:hover {
+    background: #ff4d4d;
+    color: white;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 5rem 0;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 2rem;
+    border: 2px dashed rgba(255, 255, 255, 0.2);
+  }
+</style>
+
+<div class="container history-container">
+  <h2 class="history-header text-center">My Booking Journeys</h2>
+
+  <div class="row g-4">
+    <% if(allBookings && allBookings.length > 0) { %>
+      <% for(let booking of allBookings) { %>
+        <% if(booking.listing) { %>
+          <div class="col-lg-4 col-md-6">
+            <div class="card booking-card">
+              <img src="<%= booking.listing.image.url %>" class="booking-img" alt="listing image">
+              
+              <div class="booking-details">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="booking-title"><%= booking.listing.title %></h5>
+                    <% 
+                       let today = new Date();
+                       let statusText = booking.checkOut < today ? "Completed" : "Upcoming";
+                       let statusClass = booking.checkOut < today ? "status-completed" : "status-upcoming";
+                    %>
+                    <span class="status-badge <%= statusClass %>"><%= statusText %></span>
+                </div>
+
+                <p class="booking-info">
+                  <i class="fa-solid fa-user-tag"></i>
+                  <span><b>Guest:</b> <%= booking.guestName %></span>
+                </p>
+                
+                <p class="booking-info">
+                  <i class="fa-solid fa-calendar-check"></i>
+                  <span><b>Check-in:</b> <%= booking.checkIn.toDateString() %></span>
+                </p>
+                
+                <p class="booking-info">
+                  <i class="fa-solid fa-calendar-day"></i>
+                  <span><b>Check-out:</b> <%= booking.checkOut.toDateString() %></span>
+                </p>
+
+                <p class="booking-info">
+                  <i class="fa-solid fa-users"></i>
+                  <span><%= booking.adults %> Adults, <%= booking.children %> Children</span>
+                </p>
+
+                <% if(booking.specialNotes) { %>
+                  <div class="special-note text-truncate">
+                    <i class="fa-solid fa-note-sticky me-1"></i> "<%= booking.specialNotes %>"
+                  </div>
+                <% } %>
+
+                <div class="price-section">
+                  <span class="small opacity-75">Total (Incl. GST)</span>
+                  <span class="total-price">₹<%= booking.totalPrice.toLocaleString("en-IN") %></span>
+                </div>
+
+                <% if(statusText === "Upcoming") { %>
+                <div class="mt-3">
+                  <form method="POST" action="/listings/bookings/<%= booking._id %>?_method=DELETE">
+                    <button class="cancel-btn" onclick="return confirm('Are you sure you want to cancel this booking?')">
+                      <i class="fa-solid fa-trash-can me-1"></i> Cancel Booking
+                    </button>
+                  </form>
+                </div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        <% } %>
+      <% } %>
+    <% } else { %>
+      <div class="col-12 empty-state">
+        <i class="fa-solid fa-plane-departure mb-3" style="font-size: 4rem; opacity: 0.5;"></i>
+        <h3>No bookings yet</h3>
+        <p class="opacity-75">Looks like you haven't planned any trips lately.</p>
+        <a href="/listings" class="btn btn-danger mt-3 px-4 py-2" style="border-radius: 10px; background: #fe424d;">
+            Start Exploring
+        </a>
+      </div>
+    <% } %>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-5 text-white">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold m-0">Admin Command Center</h2>
+        
+        <div class="header-actions">
+            <a href="/admin/report/download" class="btn btn-success shadow-sm" style="border-radius: 10px; font-weight: 600;">
+                <i class="fa-solid fa-file-csv me-2"></i>Download CSV Report
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card bg-primary text-white p-4 border-0 shadow" style="border-radius: 20px; background: linear-gradient(45deg, #4e54c8, #8f94fb) !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Total Bookings</h6>
+                        <h2 class="fw-bold mb-0"><%= totalBookings %></h2>
+                    </div>
+                    <i class="fa-solid fa-hotel fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-success text-white p-4 border-0 shadow" style="border-radius: 20px; background: linear-gradient(45deg, #11998e, #38ef7d) !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Registered Users</h6>
+                        <h2 class="fw-bold mb-0"><%= totalUsers %></h2>
+                    </div>
+                    <i class="fa-solid fa-users fa-3x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mb-3">Recent Transactions</h4>
+    <div class="table-responsive p-3" style="background: rgba(255,255,255,0.05); backdrop-filter: blur(15px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);">
+        <table class="table table-dark table-hover mb-0">
+            <thead>
+                <tr style="border-bottom: 2px solid rgba(255,255,255,0.1);">
+                    <th class="py-3">Guest Name</th>
+                    <th class="py-3">Listing</th>
+                    <th class="py-3">Dates</th>
+                    <th class="py-3">Total Price</th>
+                    <th class="py-3">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% for(let b of allBookings) { %>
+                    <tr>
+                        <td class="py-3">
+                            <span class="fw-bold text-white"><%= b.guestName %></span><br>
+                            <small class="text-muted">By: <%= b.user.username %></small>
+                        </td>
+                        <td class="py-3"><%= b.listing ? b.listing.title : "N/A" %></td>
+                        <td class="py-3">
+                            <small class="d-block"><%= b.checkIn.toDateString() %></small>
+                            <small class="text-muted">to <%= b.checkOut.toDateString() %></small>
+                        </td>
+                        <td class="py-3 text-success fw-bold">₹<%= b.totalPrice.toLocaleString("en-IN") %></td>
+                        <td class="py-3">
+                            <span class="badge rounded-pill <%= b.status === 'Upcoming' ? 'bg-info' : 'bg-secondary' %>" style="padding: 8px 15px;">
+                                <%= b.status %>
+                            </span>
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>

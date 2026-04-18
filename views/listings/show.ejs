@@ -1,0 +1,269 @@
+
+
+<% layout("/layouts/boilerplate") %>
+
+<style>
+  /* 1. MAIN CONTAINER & TEXT */
+  .show-container {
+    color: white !important;
+    padding-top: 2rem;
+    padding-bottom: 5rem;
+  }
+
+  .show-container h3, .show-container h4 {
+    font-weight: 700;
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
+  }
+
+  .show-card {
+    background: rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1.5rem !important;
+    padding: 1.5rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  .show-img {
+    height: 30rem !important;
+    border-radius: 1.2rem !important;
+    object-fit: cover;
+    margin-bottom: 1.5rem;
+  }
+
+  .price-tag {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fe424d; 
+  }
+
+  .booking-widget {
+    background: rgba(0, 0, 0, 0.4) !important;
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1.5rem;
+    padding: 1.8rem;
+    position: sticky;
+    top: 6rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  .booking-input, .booking-select {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+    border-radius: 8px !important;
+  }
+
+  .booking-select option {
+    background: #222;
+    color: white;
+  }
+
+  .btn-reserve {
+    background: #fe424d !important;
+    color: white !important;
+    border: none !important;
+    font-weight: 700 !important;
+    padding: 12px !important;
+    transition: 0.3s;
+    width: 100%;
+    margin-top: 1rem;
+    border-radius: 10px !important;
+  }
+
+  .btn-reserve:hover {
+    background: #e33640 !important;
+    transform: scale(1.02);
+  }
+
+  .price-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+    opacity: 0.9;
+  }
+
+  /* 4. REVIEWS & BUTTONS */
+  .review-card {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 1rem !important;
+    color: white !important;
+  }
+
+  .edit-btn { background-color: #fe424d !important; border: none; border-radius: 10px; padding: 0.6rem 2rem; }
+  .delete-btn { background-color: #222 !important; border-radius: 10px; padding: 0.6rem 2rem; }
+</style>
+
+<div class="container show-container">
+  <div class="row">
+    <div class="col-12 mb-3">
+      <h3><%= listing.title %></h3>
+    </div>
+
+    <div class="col-lg-7 col-md-12">
+      <div class="card show-card listing-card">
+        <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing_image">
+        <div class="card-body">
+          <p class="card-text">Owned by <i><%= listing.owner.username %></i></p>
+          <p class="card-text"><%= listing.description %></p>
+          <p class="card-text"><i class="fa-solid fa-location-dot"></i> <%= listing.location %>, <%= listing.country %></p>
+        </div>
+
+        <% if(currUser && listing.owner._id.equals(currUser._id)) { %>
+        <div class="show-btns mt-3">
+          <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark edit-btn">Edit</a>
+          <form method="POST" action="/listings/<%=listing._id%>?_method=DELETE" class="d-inline ms-3">
+            <button class="btn btn-dark delete-btn">Delete</button>
+          </form>
+        </div>
+        <% } %>
+      </div>
+
+      <div class="mt-4">
+        <hr style="border-color: rgba(255,255,255,0.2)">
+        <% if (currUser) { %>
+        <h4>Leave a Review</h4>
+        <form action="/listings/<%= listing.id %>/reviews" method="POST" novalidate class="needs-validation">
+          <div class="mb-3 mt-3">
+            <label class="form-label">Rating</label>
+            <fieldset class="starability-slot">
+              <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked />
+              <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+              <label for="first-rate1">1 star</label>
+              <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+              <label for="first-rate2">2 stars</label>
+              <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+              <label for="first-rate3">3 stars</label>
+              <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+              <label for="first-rate4">4 stars</label>
+              <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+              <label for="first-rate5">5 stars</label>
+            </fieldset>
+          </div>
+          <div class="mb-3 mt-3">
+            <label class="form-label">Comments</label>
+            <textarea name="review[comment]" cols="30" rows="4" class="form-control booking-input" required placeholder="Share your experience..."></textarea>
+          </div>
+          <button class="btn btn-outline-light px-4" style="border-radius: 10px;">Submit</button>
+        </form>
+        <% } %>
+
+        <% if(listing.reviews.length > 0) { %>
+        <h5 class="mt-4">All Reviews</h5>
+        <div class="row">
+          <% for(review of listing.reviews){ %>
+          <div class="card col-md-5 ms-3 mb-3 review-card">
+            <div class="card-body">
+              <h6 class="card-title">@<%= review.author.username %></h6>
+              <p class="starability-result" data-rating="<%= review.rating %>"></p>
+              <p class="card-text small"><%= review.comment %></p>
+              <% if(currUser && review.author._id.equals(currUser._id)) { %>
+              <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                <button class="btn btn-sm btn-dark">Delete</button>
+              </form>
+              <% } %>
+            </div>
+          </div>
+          <% } %>
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-lg-5 col-md-12 mt-lg-0 mt-4">
+      <div class="booking-widget">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="price-tag">&#8377; <%= listing.price.toLocaleString("en-IN") %> <small style="color: #ccc; font-weight: 400;">/ night</small></span>
+        </div>
+        
+        <form action="/listings/<%= listing._id %>/book" method="POST">
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-bold">CHECK-IN</label>
+              <input type="date" name="booking[checkIn]" id="checkIn" class="form-control booking-input" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-bold">CHECK-OUT</label>
+              <input type="date" name="booking[checkOut]" id="checkOut" class="form-control booking-input" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">PRIMARY GUEST NAME</label>
+            <input type="text" name="booking[guestName]" class="form-control booking-input" placeholder="Enter full name" required>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+                <label class="form-label small fw-bold">ADULTS</label>
+                <select name="booking[adults]" class="form-select booking-select">
+                    <option value="1">1 Adult</option>
+                    <option value="2">2 Adults</option>
+                    <option value="3">3 Adults</option>
+                    <option value="4">4+ Adults</option>
+                </select>
+            </div>
+            <div class="col-6">
+                <label class="form-label small fw-bold">CHILDREN</label>
+                <select name="booking[children]" class="form-select booking-select">
+                    <option value="0">0 Children</option>
+                    <option value="1">1 Child</option>
+                    <option value="2">2 Children</option>
+                </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">SPECIAL NOTES</label>
+            <textarea name="booking[specialNotes]" class="form-control booking-input" rows="2" placeholder="Any special request?"></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-reserve mt-2">Reserve Now</button>
+          
+          <div class="text-center mt-3 small" style="opacity: 0.7;">
+            <span>You won't be charged yet</span>
+          </div>
+
+          <hr style="border-color: rgba(255,255,255,0.2)">
+          
+          <div class="price-item">
+            <span>Base Price</span>
+            <span>&#8377; <%= listing.price.toLocaleString("en-IN") %> / night</span>
+          </div>
+          <div class="price-item">
+            <span>Service Fee</span>
+            <span>&#8377; 200</span>
+          </div>
+          <div class="price-item">
+            <span>GST (18%)</span>
+            <span>Calculated at checkout</span>
+          </div>
+          
+          <hr style="border-color: rgba(255,255,255,0.2)">
+          <div class="d-flex justify-content-between fw-bold mt-2" style="font-size: 1.1rem;">
+            <span>Estimated Total</span>
+            <span style="color: #fe424d;">See in History</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const checkInInput = document.getElementById("checkIn");
+  const checkOutInput = document.getElementById("checkOut");
+  const today = new Date().toISOString().split('T')[0];
+  
+  checkInInput.setAttribute('min', today);
+  checkInInput.addEventListener("change", () => {
+    checkOutInput.setAttribute('min', checkInInput.value);
+    if(checkOutInput.value && checkOutInput.value < checkInInput.value) {
+        checkOutInput.value = "";
+    }
+  });
+</script>
